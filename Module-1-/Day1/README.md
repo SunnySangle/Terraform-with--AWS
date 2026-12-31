@@ -1,157 +1,161 @@
-# Day 1: Introduction to Terraform & Environment Setup
+# Day 1: Introduction to Terraform
 
-## Topics Covered
+## Learning goals
 
-- Understanding Infrastructure as Code (IaC)
-- Why we need IaC
-- What is Terraform and its benefits
-- Terraform Workflow
-- Installing Terraform on Windows
-- Creating an AWS Account & IAM Admin User
-- Installing & Updating AWS CLI v2 on Windows
+By the end of this lesson, you should be able to:
 
----
+- Explain Infrastructure as Code (IaC) in simple terms.
+- Describe why teams use IaC and Terraform.
+- Recognize the basic Terraform workflow.
+- Install Terraform and the AWS CLI on Windows.
+- Prepare an AWS account and credentials for a learning environment.
 
-## 1. Key Learning Points
+## 1. What is Infrastructure as Code?
 
-### What is Infrastructure as Code?
-Provisioning and managing your infrastructure through code instead of manual console processes.
+Infrastructure means the technology an application runs on, such as servers, networks, databases, and storage.
 
-### Why Infrastructure as Code?
-- **Consistency:** Identical environments across dev, staging, and production
-- **Time Efficiency:** Automated provisioning saves hours of manual work
-- **Cost Management:** Easy to track costs and automate resource cleanup
-- **Scalability:** Deploy to hundreds of servers with the same effort as one
-- **Version Control:** Track infrastructure changes in Git
-- **Reduced Human Error:** Eliminate manual configuration mistakes
-- **Collaboration:** Teams can review and work together on infrastructure code
+**Infrastructure as Code (IaC)** means describing and managing that infrastructure with files and automation instead of creating every resource by hand in a website.
 
-### Benefits of IaC
-- Consistent environment deployment
-- Easy to track and manage costs
-- Write once, deploy many (single codebase)
-- Time-saving automation and scheduled destruction
-- Reduced human error
-- Version control for infrastructure changes
-- More developer focus on application development
-- Easy creation of identical production environments for troubleshooting
+Think of it like a recipe: the file describes what you want, and the tool follows the recipe to create or update it.
 
-### What is Terraform?
-Terraform is an Infrastructure as Code tool that helps you set up and manage cloud resources—like servers, storage, or databases—using declarative text files. It supports multi-cloud environments, allowing consistent and efficient infrastructure management.
+## 2. Why use IaC?
 
-Instead of clicking through a web console to create a cloud server, you describe the desired state in a Terraform file. Terraform compares that description with what already exists and makes the required changes.
+- **Consistency:** Create matching development, test, and production environments.
+- **Speed:** Automate repeated setup instead of clicking through it each time.
+- **Fewer mistakes:** Reuse reviewed instructions rather than relying on memory.
+- **Version history:** Store changes in Git and see who changed what.
+- **Scale:** Apply the same setup to one server or many.
+- **Collaboration:** Teammates can review and share infrastructure changes.
+- **Cost control:** Make resources easier to inventory and remove when they are no longer needed.
+- **Recovery and troubleshooting:** Recreate an environment from its configuration.
 
-### How Terraform Works
-`Write Terraform files` → `Run Terraform commands` → `Call AWS APIs through Terraform Provider`
+IaC does not automatically make cloud resources cheap or secure. You still need to review what will be created, who can access it, and when it should be removed.
 
-**Terraform Workflow Phases:**
-1. `terraform init` — Initialize the working directory and download providers
-2. `terraform validate` — Validate the configuration files for syntax and consistency
-3. `terraform plan` — Create and preview an execution plan
-4. `terraform apply` — Apply the changes to reach the desired state
-5. `terraform destroy` — Destroy the managed infrastructure when no longer needed
+## 3. What is Terraform?
 
----
+Terraform is an IaC tool from HashiCorp. You describe the cloud resources you want in configuration files, and Terraform uses a **provider** to communicate with a service such as AWS, Azure, or Google Cloud.
 
-## 2. How to Install Terraform (Windows)
+For example, a Terraform configuration can describe a small virtual server. Terraform checks the configuration against the current infrastructure and shows what it would change.
 
-### Step 1: Download Terraform
-1. Search **Terraform** on Google and open the official **HashiCorp Terraform Install Page**.
-2. Scroll down to **Operating System** and select **Windows**.
-3. Under **Binary download**, click **Download** next to **386** *(Note: Windows 11 is 64-bit, so if 386 gives any issues later, use **AMD64** instead)*.
+The configuration is the desired result; Terraform works out the steps to move the real environment toward that result.
 
-### Step 2: Extract & Copy the Folder Path
-1. Open your **Downloads** folder.
-2. Right-click the downloaded `.zip` file and click **Extract All...** > **Extract**.
-3. Open the newly extracted folder (make sure `terraform.exe` is visible inside).
-4. Click the address bar at the top of File Explorer and press **Ctrl + C** to copy the folder path.
+## 4. Terraform workflow
 
-### Step 3: Add to Windows Environment Variables
-1. Click the Windows Search bar, type `env`, and select **Edit the system environment variables**.
-2. Click the **Environment Variables...** button at the bottom.
-3. Under **System variables** (the bottom section), find and select **Path**, then click **Edit...**
-4. Click **New** and press **Ctrl + V** to paste the copied folder path.
-5. Click **OK** > **OK** > **OK** to close and save all three windows.
+A typical workflow is:
 
-### Step 4: Verify in Terminal
-1. Open a **new** Terminal (Command Prompt or PowerShell).
-2. Run:
-   ```powershell
-   terraform --version
-   ```
-3. Confirm that the Terraform version prints on the screen.
+1. **Write** configuration files, commonly ending in `.tf`.
+2. **Initialize** the folder and download the required provider plugins.
+3. **Validate** the configuration syntax and structure.
+4. **Plan** to preview the changes Terraform intends to make.
+5. **Apply** the plan to create or update resources.
+6. **Destroy** resources when you intentionally want to remove them.
 
----
+Common commands:
 
-## 3. Create an AWS Account
-
-1. **Start Sign-Up:** Go to the **AWS Account Sign-Up Page** and click **Create a new AWS account**.
-2. **Verify Your Email:** Enter your root email address and an account name, then enter the verification code sent to your inbox.
-3. **Set a Root Password:** Create a strong password for your root user and click **Continue**.
-4. **Enter Contact Details:** Choose **Personal** (for learning or individual projects), fill in your name, phone number, and address, and accept the customer agreement.
-5. **Add Billing Info:** Enter your credit card, debit card, or UPI details *(in India, a refundable ₹2 verification charge applies; PAN is optional)*.
-6. **Confirm Your Identity:** Enter your phone number, complete the CAPTCHA, and enter the verification code sent via SMS or voice call.
-7. **Choose a Support Plan:** Select **Basic support - Free** and click **Complete sign up**.
-
----
-
-## 4. IAM User Setup (`tf-user`)
-
-### Step 1: Open IAM and Start User Creation
-1. Log in to the **AWS Management Console** using your **Root user** email and password.
-2. In the top search bar, type **IAM** and select **IAM** from the services list.
-3. In the left navigation menu, click **Users**, then click **Create user**.
-
-### Step 2: Set User Details & Password
-1. Under **User name**, type `tf-user`.
-2. Check the box for **Provide user access to the AWS Management Console - *optional***.
-3. Select **I want to create an IAM user**.
-4. Under **Console password**, select **Custom password** and type a strong password *(uncheck "Users must create a new password at next sign-in" if you do not want to reset it immediately)*.
-5. Click **Next**.
-
-### Step 3: Create the `Admin` Group & Set Permissions
-1. On the **Set permissions** page, keep **Add user to group** selected and click **Create group** (opens a pop-up window).
-2. Under **User group name**, type `Admin`.
-3. In the **Permissions policies** search bar, search for and check **AdministratorAccess**.
-4. Click **Create user group**.
-5. Back on the user setup screen, ensure the **Admin** group checkbox is selected, then click **Next**.
-
-### Step 4: Create User & Save Credentials
-1. Review your settings on the **Review and create** page and click **Create user**.
-2. Click **Download .csv file** to save your console sign-in URL, username, and password, and store it securely.
-3. Click **Return to users list**.
-
-### Step 5: Log In as `tf-user`
-1. Click your account name in the top-right corner of the AWS Console and click **Sign out**.
-2. Open the **Console sign-in URL** from your downloaded `.csv` file (or go to the **AWS Sign-In Page**, select **IAM user**, and enter your 12-digit **Account ID**).
-3. Enter `tf-user` and your custom password, then click **Sign in**.
-
----
-
-## 5. AWS CLI v2 Setup on Windows
-
-The official PowerShell installer script (`install.ps1`) downloads the Windows MSI, verifies its DigiCert/AWS Authenticode signature, and silently installs AWS CLI v2.
-
-### Fresh Installation (User-Local — No Admin Required)
-1. Open **PowerShell** on Windows 11.
-2. Run the following command to install under `%LOCALAPPDATA%\Programs\Amazon\AWSCLIV2\`:
-   ```powershell
-   irm https://awscli.amazonaws.com/v2/install.ps1 | iex
-   ```
-3. Wait until you see the green message: `AWS CLI <version> installed to ...`
-4. Close PowerShell, open a **new** PowerShell or Command Prompt window, and verify:
-   ```powershell
-   aws --version
-   ```
-
-*(Optional)* **System-Wide Installation (Requires Admin):**  
-To install to `C:\Program Files\Amazon\AWSCLIV2\` instead, open an elevated PowerShell and run:
 ```powershell
-& ([scriptblock]::Create((irm https://awscli.amazonaws.com/v2/install.ps1))) -System
+terraform init
+terraform validate
+terraform plan
+terraform apply
+terraform destroy
 ```
 
-### Updating an Existing AWS CLI Installation
-If you already have AWS CLI v2 installed via the script, update it to the latest release with:
+`terraform plan` is a preview. Read it before applying. `terraform destroy` can remove resources and their data, so use it only when you intend to tear down the environment.
+
+## 5. Install Terraform on Windows
+
+Use the official [HashiCorp Terraform install page](https://developer.hashicorp.com/terraform/install). For most Windows 11 computers, choose the **Windows AMD64** download. `386` is for 32-bit Windows and is not the usual choice for Windows 11.
+
+1. Download the Windows AMD64 ZIP from the official page.
+2. Extract the ZIP. The extracted folder should contain `terraform.exe`.
+3. Move that folder to a stable location, such as `C:\Tools\Terraform`.
+4. Add the folder containing `terraform.exe` to your Windows **Path** environment variable.
+   - Search Windows for **Edit the system environment variables**.
+   - Choose **Environment Variables**.
+   - Select **Path** under your user variables (or system variables if you want it available to all users), then choose **Edit** and **New**.
+   - Add the folder path, for example `C:\Tools\Terraform`.
+5. Open a new PowerShell window and verify:
+
+```powershell
+terraform version
+```
+
+If Windows says the command is not found, check that Path points to the folder containing `terraform.exe`, then open a new terminal.
+
+## 6. Create an AWS account
+
+If you do not already have an AWS account, use the [AWS sign-up page](https://portal.aws.amazon.com/billing/signup). AWS may ask you to verify your email and phone number, provide billing details, and select a support plan. Review the current terms and charges shown during sign-up; cloud resources can incur costs.
+
+After creating the account:
+
+- Turn on multi-factor authentication (MFA) for the root user.
+- Keep the root credentials private and use the root user only for account-level tasks.
+- Do not create or use root access keys.
+- Set a billing alert or budget before experimenting.
+
+## 7. Set up an identity for learning
+
+For production and team use, AWS recommends temporary credentials through IAM Identity Center or roles where possible. For a basic personal learning account, follow your course or organization’s current AWS access guidance.
+
+If you create an IAM user for this exercise:
+
+1. Sign in to the AWS Console as root only to perform the initial account setup.
+2. Open **IAM → Users → Create user** and choose a username such as `tf-user`.
+3. Grant only the permissions needed for the lesson. **AdministratorAccess gives broad control over the account**; avoid it for everyday use and do not use it in production.
+4. Require MFA for console access.
+5. Sign in as the new identity and confirm it works.
+
+AWS changes its console screens over time, so the wording and order of these steps may differ. See [AWS IAM security best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html) and [root user best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html).
+
+## 8. Install the AWS CLI on Windows
+
+Terraform's AWS provider needs AWS credentials to make authorized API calls. Install the AWS CLI using AWS's official [Windows installation instructions](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
+
+After installation, open a new PowerShell window and check it:
+
+```powershell
+aws --version
+```
+
+To update an existing AWS CLI v2 installation, AWS documents:
+
 ```powershell
 aws update
 ```
+
+## 9. Configure AWS credentials
+
+Prefer temporary credentials, such as those supplied through IAM Identity Center, when available. Follow AWS's [CLI configuration guide](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html) for that setup.
+
+If your course specifically requires an access key for a learning IAM user:
+
+1. Create the key for that IAM user, never for the root user.
+2. Treat the secret key like a password. Do not paste it into Terraform files, screenshots, chat, or Git.
+3. Configure it with the AWS CLI's supported credential flow. Avoid saving the downloaded key CSV in your project folder.
+4. Verify which AWS identity the CLI is using:
+
+```powershell
+aws sts get-caller-identity
+```
+
+Never commit credentials, `.csv` key downloads, or Terraform state files to a public repository. If an access key is exposed, deactivate it promptly and replace it.
+
+## 10. Quick recap
+
+- IaC describes infrastructure in reusable files.
+- Terraform compares the desired setup with the current setup and proposes changes.
+- `init`, `validate`, `plan`, and `apply` are common steps; `destroy` removes resources.
+- Review a plan before applying it, and watch cloud costs.
+- Protect AWS credentials and use the least access needed.
+
+### Next lesson
+
+Create a small Terraform configuration for AWS, initialize its provider, and inspect a plan before creating any resources.
+
+## Official references
+
+- [Install Terraform](https://developer.hashicorp.com/terraform/install)
+- [AWS CLI installation for Windows](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
+- [AWS IAM security best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html)
+- [AWS root user best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html)
+- [AWS CLI configuration](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html)
