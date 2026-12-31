@@ -229,4 +229,4 @@ MIT License - see the `LICENSE` file for details.
 
 * [Terraform Documentation](https://hashicorp.com)
 * [AWS Documentation](https://amazon.com)
-* Course Support Forum
+* Course Support Forum 
